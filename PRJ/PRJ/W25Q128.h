@@ -1,6 +1,7 @@
 #ifndef W25Q128_H
 #define W25Q128_H 
 
+#define W_block242_sector0  0xf20000
 #define W_block243_sector0  0xf30000
 #define W_block244_sector0  0xf40000
 #define W_block245_sector0  0xf50000
@@ -16,6 +17,9 @@
 #define W_block255_sector0  0xff0000
 #define W_block255_sector14 0xffe000
 #define W_block255_sector15 0xfff000
+
+/*1 sector = 4096Byte, 16 sector(0-15) = Block*/
+#define ADDR_SAVE_UID W_block242_sector0 //byte0,byte1: Number of machines; byte2-byte5: CheckSum
 /**/
 typedef enum 
 {
@@ -38,6 +42,9 @@ void W25Q128_Read(access_TYPE_E x_type);
 void W25Q128_test(void); 
 void DATACLASS1_Check_init(void);
 void W25Q128_earse(void);
+void SpiFlash_SectorErase(uint32_t StartAddress);
+void SpiFlash_NormalPageProgram(uint32_t StartAddress, uint8_t *u8DataBuffer,uint16_t x_len);
+void SpiFlash_NormalRead(uint32_t StartAddress, uint8_t *u8DataBuffer,uint16_t x_len);
 #endif
 
 

@@ -2215,3 +2215,69 @@ void hard_function_test(void)
 	}
 	
 }
+
+/*
+uint8_t rxdata = 0;
+uint8_t flag_rx_head = 0;
+uint8_t rx_index = 0;
+uint8_t flag_rx_done = 0;
+uint8_t Rx_Buff[10] = {0};
+uint8_t rx_length = 0;
+uint8_t tx_enable = 0;
+uint8_t rx_enable = 0;
+int  ret;
+static UINT8 RX_Test[2];
+uint8_t Rx_Data[10] = {0};
+void usart0_read_data(void)
+{
+    uint8_t i = 0;
+    ret = uartRead(0, RX_Test, 1); //UART0
+    if(ret == 1)
+    {
+        rx_enable = 1;
+        rxdata = RX_Test[0];
+        if(rxdata == '(' || flag_rx_head == 1)
+        {
+            flag_rx_head = 1;
+            Rx_Buff[rx_index++] = rxdata;
+            if(rx_index > 9 || Rx_Buff[rx_index-1] == ')') //"(R)"
+            {
+                flag_rx_done = 1;
+                rx_length = rx_index;
+                for(i = 0; i < rx_length; i++) Rx_Data[i] = Rx_Buff[i];
+                rx_index = 0;
+                Rx_Buff[2] = 0;
+                Rx_Buff[0] = 0;
+                flag_rx_head = 0;
+                rx_enable = 0;
+            }
+        }
+    }
+}
+
+void uart0_tx_data(INT8 *txbuff, INT8 length)
+{
+    INT8 i = 0;
+    tx_enable = 1;
+    for(i = 0; i < length; i++)
+    {
+        while ((inpw(REG_UART0_FSR) & (1<<23))); //waits for TX_FULL bit is clear
+        outpw(REG_UART0_THR, txbuff[i]);
+    }
+    tx_enable = 0;
+}
+
+void config_usart0(void);
+void Usart0_Handle(void)
+{
+    //config_usart0();
+    while(1)
+    {
+        usart0_read_data(); //uart0_rx_data();
+        if(flag_rx_done)
+        {
+            flag_rx_done = 0;
+            if(rx_enable == 0) uart0_tx_data(Rx_Data, rx_length);
+        }
+    }
+}*/

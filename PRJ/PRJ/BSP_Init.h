@@ -72,6 +72,9 @@ typedef enum
 #define    PORDUCT_5INCH                1
 #define    PORDUCT_7INCH                0
 
+#define    TEST_MODE                    0
+#define    WORK_MODE                    1
+
 //PB12
 #define    READ_WORKMODE                GPIO_ReadBit(GPIOB,BIT12)
 #define    WORK_FUNCTION                1

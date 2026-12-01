@@ -37,6 +37,7 @@ PB5 --> �û�LED1
 #include "ff.h"
 #include "W25Q128.h"
 
+
 #ifdef BIAOYANJI
 void bianyan_scan(void);
 #endif
@@ -143,6 +144,7 @@ extern uint8_t *BaseData_ARR;
 extern  uint8_t *bmpBuf_kkk,*bmpBuf_kkk_bak;
 #endif
 
+void usbd_cdc_test(void);
 /******************************������************************/
 int main(void)
 {
@@ -151,14 +153,14 @@ int main(void)
 	//int cnt;	
 	//void *_ColorSrcBufferPtr2;
 
-	
+
 	/**************************ϵͳ��ʼ����ʼ**********************/
     *((volatile unsigned int *)REG_AIC_MDCR)=0xFFFFFFFF;
     *((volatile unsigned int *)REG_AIC_MDCRH)=0xFFFFFFFF;
     sysDisableCache();
     sysFlushCache(I_D_CACHE);
     sysEnableCache(CACHE_WRITE_BACK);
-	
+#if 1	
 	  REG_OPERATE(REG_CLK_HCLKEN,(1<<18)|(1<<19)|(1<<20)|(1<<21)|(1<<25)|(1<<28),clear);
 	  outpw(REG_CLK_PCLKEN0,0);
    outpw(REG_CLK_PCLKEN1,0);
@@ -166,7 +168,7 @@ int main(void)
 	   REG_OPERATE(REG_SYS_APBIPRST0,0XFFFFFFFF,set);
 	 REG_OPERATE(REG_SYS_APBIPRST1,0XFFFFFFFF,set);
 	//memset((void*)0x80000000,0,0x8000000);
-	  
+#endif	  
 /**************************ϵͳ��ʼ������**********************/
 	
 	  
@@ -174,7 +176,7 @@ int main(void)
 	  //ϵͳ���Դ��ڳ�ʼ�� ����0 115200
     sysInitializeUART();
 		
-		
+    
 		
 		
 		#ifdef  SYSUARTPRINTF_lowpower
@@ -200,9 +202,7 @@ int main(void)
 	#ifdef POWER_INT_MODE
 	 power_checkon();
 	 #endif
-		
-		
-		//nandflash_init();
+
 	
 	
 //	memset(u8FrameBufPtr,0x55,800*480*2);
@@ -276,8 +276,7 @@ int main(void)
 //		ge2dSpriteBlt_Screen(0,0,800,480,(void *)image_bmp6);
 //		
 //		delay_ms(1500);
-		
-
+    
 	#ifdef  SYSUARTPRINTF
 	sysprintf("LCD_FRAME1_BUFFER=%X,%X,%X,%X,%X\r\n",
 	*(uint8_t *)(display_layer_sdram.LCD_FRAME1_BUFFER),*(uint8_t *)(display_layer_sdram.LCD_FRAME1_BUFFER+1), 
@@ -302,7 +301,7 @@ int main(void)
 		#ifdef  SYSUARTPRINTF  
 		sysprintf("VOLT_WORK=%X\r\n",VOLT_WORK);
 		#endif
-		
+		/*
 		do
 		{
 			TYPE_PRODUCT=check_io_state(TYPE_SELECT);
@@ -312,8 +311,8 @@ int main(void)
 		{
 			MODE_WORKTEST=check_io_state(MODE_SELECT);
 		}
-		while(MODE_WORKTEST==STATUS_Err);
-		MODE_WORKTEST = WORK_TEST;
+		while(MODE_WORKTEST==STATUS_Err);*/
+		//MODE_WORKTEST = WORK_TEST;
 		TYPE_PRODUCT = PORDUCT_5INCH;
 		//MODE_WORKTEST =WORK_FUNCTION;
 		
@@ -332,9 +331,11 @@ int main(void)
 		
 	 power_int_init();
 		#endif
-		
-		
+
+    
     W25Q128_init();
+
+    usbd_cdc_test();
     //W25Q128_test();
 		nandflash_init();
     SDRAM_DATA_INIT();
@@ -489,10 +490,10 @@ int main(void)
 	     {
 		      Flag_Tim_1ms = time1ms_count;
 		      tts_time();
-		
+
 	      }
 			
-			
+
 	    comm_handle();
 		
      usbh_pooling_hubs();

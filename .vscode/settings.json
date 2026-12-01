@@ -1,5 +1,8 @@
 {
     "files.associations": {
-        "Command_F.C": "cpp"
+        "Command_F.C": "cpp",
+        "DISPLAY.C": "cpp",
+        "nand_nand.h": "c",
+        "nand.h": "c"
     }
 }

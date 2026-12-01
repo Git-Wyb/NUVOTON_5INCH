@@ -39,6 +39,56 @@ extern  LAYER_SDRAM_STR display_layer_sdram;
  void DATACLASS1_Check_Write(void);
  void DATACLASS1_Check_Read(void);
  
+#define W25Q_CMD_READ_UID   0x4B    // 读取唯一ID指令码
+#define UID_BYTE_LEN        8       // 唯一ID长度：8字节(64位)
+ 
+void SpiFlash_Write_CheckSum(uint8_t *dbuff, uint8_t len)
+{
+    SpiFlash_SectorErase(ADDR_SAVE_UID);
+    SpiFlash_NormalPageProgram(ADDR_SAVE_UID, dbuff, len);
+}
+
+void SpiFlash_Read_CheckSum(uint8_t *rbuff, uint8_t len)
+{
+    SpiFlash_NormalRead(ADDR_SAVE_UID, rbuff, len);
+    //sysprintf("ReadUidCheckSum = 0x%x,0x%x,0x%x,0x%x,0x%x,0x%x,0x%x,0x%x\r\n",ReadUidCheckSum[0],ReadUidCheckSum[1],
+    //ReadUidCheckSum[2],ReadUidCheckSum[3],ReadUidCheckSum[4],ReadUidCheckSum[5],ReadUidCheckSum[6],ReadUidCheckSum[7]);
+}
+    
+uint8_t SpiFlash_Read_UID(uint8_t *uid_buf)
+{
+    uint8_t i = 0;
+    // /CS: 使能 CS
+    spiIoctl(0, SPI_IOC_ENABLE_SS, SPI_SS_SS0, 0);
+
+    // 1. 发送读UID指令 0x4B
+    spiWrite(0, 0, W25Q_CMD_READ_UID);
+    spiIoctl(0, SPI_IOC_TRIGGER, 0, 0);
+    while(spiGetBusyStatus(0));
+    
+    // 2. 发送4个Dummy字节（W25Q协议强制要求，不可省略）
+    for (i = 0; i < 4; i++)
+    {
+        spiWrite(0, 0, 0x00);
+        spiIoctl(0, SPI_IOC_TRIGGER, 0, 0);
+        while(spiGetBusyStatus(0));
+    }
+    
+    // 3. 读取8字节唯一ID（发送0xFF提供时钟，读取返回数据）
+    for (i = 0; i < UID_BYTE_LEN; i++)
+    {
+        spiWrite(0, 0, 0xFF);
+        spiIoctl(0, SPI_IOC_TRIGGER, 0, 0);
+        while(spiGetBusyStatus(0));
+        uid_buf[i] = spiRead(0, 0);
+    }
+
+    // /CS: 失能CS
+    spiIoctl(0, SPI_IOC_DISABLE_SS, SPI_SS_SS0, 0);
+    //sysprintf("UID = 0x%x,0x%x,0x%x,0x%x,0x%x,0x%x,0x%x,0x%x\r\n",uid_buf[0],uid_buf[1],uid_buf[2],uid_buf[3],uid_buf[4],uid_buf[5],uid_buf[6],uid_buf[7]);
+    return 0;
+}
+ 
 uint16_t SpiFlash_ReadMidDid(void)
 {
     uint8_t u8RxData[2];
@@ -80,7 +130,6 @@ uint16_t SpiFlash_ReadMidDid(void)
 
     return ( (u8RxData[0]<<8) | u8RxData[1] );
 }
-
 
 void W25Q128_init(void)
 {

@@ -1074,16 +1074,18 @@ void init_gpio(void)
 			//PD7 1-INCH5 0-INCH7
 			REG_OPERATE(REG_SYS_GPD_MFPL,0XF0000000,clear);
 			GPIO_OpenBit(GPIOD,BIT7,DIR_INPUT,PULL_UP);
-			#ifdef  SYSUARTPRINTF 
-			if(READ_PRODUCTTYPE==PORDUCT_7INCH)
+			//#ifdef  SYSUARTPRINTF 
+			//if(READ_PRODUCTTYPE == TEST_MODE)
 			{
-				sysprintf("product is inch7\r\n");
+                MODE_WORKTEST = WORK_TEST;
+				sysprintf("product WORK_TEST\r\n");
 			}
-			else if(READ_PRODUCTTYPE==PORDUCT_5INCH)
+			//else if(READ_PRODUCTTYPE == WORK_MODE)
 			{
-				sysprintf("product is inch5\r\n");
+                //MODE_WORKTEST = WORK_FUNCTION;
+				//sysprintf("product WORK_FUNCTION\r\n");
 			}
-			#endif
+			//#endif
 			
 			//PB12 1-WORK 0-TEST
 			REG_OPERATE(REG_SYS_GPB_MFPH,0X000F0000,clear);
@@ -1288,4 +1290,38 @@ void power_checkreset(void)
     REG_OPERATE(REG_CLK_PCLKEN0,1<<1,set);//ENABLE WWDT
     WWDT_Open(WWDT_PRESCALER_2048,0x1f,TRUE);//Լ1.35S��λ
 		//outpw(REG_WWDT_RLDCNT,0x5AA5);
+}
+
+static  UART_T param0;
+void config_usart0(void)
+{
+    int  retval, len;
+    
+    /* enable UART0 clock */
+    outpw(REG_CLK_PCLKEN0, inpw(REG_CLK_PCLKEN0) | 0x10000);
+
+    /* GPE0, GPE1 */
+    outpw(REG_SYS_GPE_MFPL, (inpw(REG_SYS_GPE_MFPL) & 0xffffff00) | 0x99);  // UART0 multi-function
+    
+    param0.uFreq = 12000000;
+    param0.uBaudRate = 115200;
+    param0.ucUartNo = UART0;
+    param0.ucDataBits = DATA_BITS_8;
+    param0.ucStopBits = STOP_BITS_1;
+    param0.ucParity = PARITY_NONE;
+    param0.ucRxTriggerLevel = UART_FCR_RFITL_1BYTE;
+    retval = uartOpen(&param0);
+    if(retval != 0) {
+        len = 1;
+    }
+
+    retval = uartIoctl(param.ucUartNo, UART_IOC_SETTXMODE, UARTINTMODE, 0);
+    if (retval != 0) {
+        len = 2; //uartprintf("设置发送中断模式失败!\n");
+    }
+
+    retval = uartIoctl(param.ucUartNo, UART_IOC_SETRXMODE, UARTINTMODE, 0);
+    if (retval != 0) {
+        len = 3; //uartprintf("设置接收中断模式失败!\n");
+    }
 }

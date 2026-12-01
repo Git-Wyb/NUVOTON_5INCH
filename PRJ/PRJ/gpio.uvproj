@@ -740,7 +740,34 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>New Group</GroupName>
+          <GroupName>usbd_cdc_test</GroupName>
+          <Files>
+            <File>
+              <FileName>usbd_cdc_test.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\usbd_cdc_test\usbd_cdc_test.c</FilePath>
+            </File>
+            <File>
+              <FileName>descriptors.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\usbd_cdc_test\descriptors.c</FilePath>
+            </File>
+            <File>
+              <FileName>vcom_serial.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\usbd_cdc_test\vcom_serial.c</FilePath>
+            </File>
+            <File>
+              <FileName>vcom_serial.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\usbd_cdc_test\vcom_serial.h</FilePath>
+            </File>
+            <File>
+              <FileName>usbd_cdc_test.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\usbd_cdc_test\usbd_cdc_test.h</FilePath>
+            </File>
+          </Files>
         </Group>
       </Groups>
     </Target>
