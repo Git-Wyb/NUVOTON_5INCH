@@ -1656,7 +1656,7 @@ int CpyDirBmpFileToDir(char *udir,char *ndir,int flag)
 			else   //qdhai add 
 			{
 			//		systerm_error_status.bits.image_filenobmp_error=1; //qdhai add 
-				systerm_error_status.bits.usb_cannot_find_image=1;
+				//systerm_error_status.bits.usb_cannot_find_image=1;
 			}
 		}
 		f_closedir(&dir);
