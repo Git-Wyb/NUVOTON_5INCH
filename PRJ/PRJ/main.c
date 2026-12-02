@@ -155,6 +155,7 @@ int main(void)
 	/**************************ϵͳ��ʼ����ʼ**********************/
     *((volatile unsigned int *)REG_AIC_MDCR)=0xFFFFFFFF;
     *((volatile unsigned int *)REG_AIC_MDCRH)=0xFFFFFFFF;
+#if 1
     sysDisableCache();
     sysFlushCache(I_D_CACHE);
     sysEnableCache(CACHE_WRITE_BACK);
@@ -166,7 +167,7 @@ int main(void)
 	   REG_OPERATE(REG_SYS_APBIPRST0,0XFFFFFFFF,set);
 	 REG_OPERATE(REG_SYS_APBIPRST1,0XFFFFFFFF,set);
 	//memset((void*)0x80000000,0,0x8000000);
-	  
+#endif	  
 /**************************ϵͳ��ʼ������**********************/
 	
 	  
@@ -314,9 +315,9 @@ int main(void)
 			MODE_WORKTEST=check_io_state(MODE_SELECT);
 		}
 		while(MODE_WORKTEST==STATUS_Err);
-		MODE_WORKTEST = WORK_TEST;
+		//MODE_WORKTEST = WORK_TEST;
 		TYPE_PRODUCT = PORDUCT_7INCH;
-		//MODE_WORKTEST =WORK_FUNCTION;
+		MODE_WORKTEST =WORK_FUNCTION;
 		
 	 while((get_main_pwr_ad_value()<VOLT_WORK));
 	 LED_POWER_ON();

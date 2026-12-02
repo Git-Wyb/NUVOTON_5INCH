@@ -1560,7 +1560,8 @@ int CpyDirBmpFileToDir(char *udir,char *ndir,int flag)
 				{
 					if (sscanf(fileinfoooooo.fname, "%04x", &fIdx) == 1)
 					{
-						
+                        
+						sysprintf("File Command_P.c Line 1564 Find bmp file udir/fileinfoooooo.fname = %s/%s\r\n",udir, fileinfoooooo.fname);
 						sprintf(tmpFileName, "%s/%s", udir, fileinfoooooo.fname);
 						//sprintf(nandFileName, "%s/%s", ndir, fileinfo.fname);
 						SetZuobiao(10, 400 + 20);
@@ -1656,7 +1657,8 @@ int CpyDirBmpFileToDir(char *udir,char *ndir,int flag)
 			else   //qdhai add 
 			{
 			//		systerm_error_status.bits.image_filenobmp_error=1; //qdhai add 
-				systerm_error_status.bits.usb_cannot_find_image=1;
+				//systerm_error_status.bits.usb_cannot_find_image=1;
+                sysprintf("File Command_P.c Line 1661 systerm_error_status.bits.usb_cannot_find_image = 1\r\n");
 			}
 		}
 		f_closedir(&dir);
@@ -1793,6 +1795,7 @@ void UsbWriteNandFlash(char cmd, unsigned short *iFile, int cnt)
 	{
 		if(check_u_disk_img( )==0)
 		{
+            sysprintf("File Command_P.c Line 1798 systerm_error_status.bits.usb_cannot_find_image = 1\r\n");
 			///ack = 0X1C;
 			///code_protocol_ack(get_command_xor(), 1, &ack,0);
 			systerm_error_status.bits.usb_cannot_find_image = 1;
@@ -1895,6 +1898,7 @@ void UsbWriteNandFlash(char cmd, unsigned short *iFile, int cnt)
 			{
 		        if (CheckFile(tmpFileName) == 0)//���ﵼ��PE����ͼƬ��ʱ�� ֻҪ��һ���Ҳ����ͻᱨ206
 				    {
+                        sysprintf("File Command_P.c Line 1901 systerm_error_status.bits.usb_cannot_find_image = 1\r\n");
 					       systerm_error_status.bits.usb_cannot_find_image = 1;
 					       break;
 			     	}
@@ -1948,7 +1952,8 @@ void UsbWriteNandFlash(char cmd, unsigned short *iFile, int cnt)
 	SetZuobiao(10, 400 + 40);	
 	lcd_printf("copy bmp file end,total %d success %d failed %d",gs_CpyInfo.total,gs_CpyInfo.okCnt,gs_CpyInfo.failedCnt);
 	}
-	
+	sysprintf("File Command_P.c Line 1957 gs_CpyInfo.total = %d\r\n",gs_CpyInfo.total);
+    sysprintf("File Command_P.c Line 1957 gs_CpyInfo.okCnt = %d\r\n",gs_CpyInfo.okCnt);
 	if (gs_CpyInfo.total == 0) systerm_error_status.bits.usb_cannot_find_image = 1;
 
 	FLAG_SW3_BEGIN = 0xffff;
@@ -1956,7 +1961,7 @@ void UsbWriteNandFlash(char cmd, unsigned short *iFile, int cnt)
 	if(gs_CpyInfo.okCnt==0)
 	{
 		systerm_error_status.bits.usb_cannot_find_image = 1;
-		
+		sysprintf("File Command_P.c Line 1964 systerm_error_status.bits.usb_cannot_find_image = 1\r\n");
 	}
 	
 	//if(gs_CpyInfo.total ==gs_CpyInfo.okCnt)  //if (ret == 0)
