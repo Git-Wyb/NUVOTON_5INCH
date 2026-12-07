@@ -1,3 +1,4 @@
+#if 1
 /******************************************************************************
  * @file     vcom_device.c
  * @brief    NUC970 series USBD driver Sample file
@@ -386,5 +387,5 @@ void VCOM_LineCoding(uint8_t port)
 {
     /* TODO: Add control UART */
 }
-
+#endif
 

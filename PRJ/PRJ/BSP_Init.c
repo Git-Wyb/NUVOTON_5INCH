@@ -1074,18 +1074,6 @@ void init_gpio(void)
 			//PD7 1-INCH5 0-INCH7
 			REG_OPERATE(REG_SYS_GPD_MFPL,0XF0000000,clear);
 			GPIO_OpenBit(GPIOD,BIT7,DIR_INPUT,PULL_UP);
-			//#ifdef  SYSUARTPRINTF 
-			//if(READ_PRODUCTTYPE == TEST_MODE)
-			{
-                MODE_WORKTEST = WORK_TEST;
-				sysprintf("product WORK_TEST\r\n");
-			}
-			//else if(READ_PRODUCTTYPE == WORK_MODE)
-			{
-                //MODE_WORKTEST = WORK_FUNCTION;
-				//sysprintf("product WORK_FUNCTION\r\n");
-			}
-			//#endif
 			
 			//PB12 1-WORK 0-TEST
 			REG_OPERATE(REG_SYS_GPB_MFPH,0X000F0000,clear);
@@ -1291,7 +1279,7 @@ void power_checkreset(void)
     WWDT_Open(WWDT_PRESCALER_2048,0x1f,TRUE);//Լ1.35S��λ
 		//outpw(REG_WWDT_RLDCNT,0x5AA5);
 }
-
+#if 0
 static  UART_T param0;
 void config_usart0(void)
 {
@@ -1325,3 +1313,4 @@ void config_usart0(void)
         len = 3; //uartprintf("设置接收中断模式失败!\n");
     }
 }
+#endif

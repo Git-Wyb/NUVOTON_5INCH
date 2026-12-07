@@ -301,7 +301,7 @@ int main(void)
 		#ifdef  SYSUARTPRINTF  
 		sysprintf("VOLT_WORK=%X\r\n",VOLT_WORK);
 		#endif
-		/*
+
 		do
 		{
 			TYPE_PRODUCT=check_io_state(TYPE_SELECT);
@@ -311,10 +311,10 @@ int main(void)
 		{
 			MODE_WORKTEST=check_io_state(MODE_SELECT);
 		}
-		while(MODE_WORKTEST==STATUS_Err);*/
+		while(MODE_WORKTEST==STATUS_Err);
 		//MODE_WORKTEST = WORK_TEST;
 		TYPE_PRODUCT = PORDUCT_5INCH;
-		//MODE_WORKTEST =WORK_FUNCTION;
+		MODE_WORKTEST =WORK_FUNCTION;
 		
 	 while((get_main_pwr_ad_value()<VOLT_WORK));
 	 LED_POWER_ON();
@@ -334,8 +334,8 @@ int main(void)
 
     
     W25Q128_init();
-
-    usbd_cdc_test();
+    if(MODE_WORKTEST != WORK_TEST) usbd_cdc_test(); //fb69
+    
     //W25Q128_test();
 		nandflash_init();
     SDRAM_DATA_INIT();
@@ -363,8 +363,8 @@ int main(void)
 		sysprintf("para.lcd_back_light.brightness=%X\r\n",para.lcd_back_light.brightness);
 		#endif
 	   Backlinght_Control_Init_HARDV4(para.lcd_back_light.brightness);
-	 
-	 
+
+        
 			voice_tim_init();
 		
 //		//send_wt588h_init(0xFFE0);

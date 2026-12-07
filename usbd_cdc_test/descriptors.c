@@ -1,3 +1,4 @@
+#if 1
 /******************************************************************************
  * @file     descriptors.c
  * @brief    NUC970 series USBD driver source file
@@ -315,5 +316,5 @@ S_USBD_INFO_T gsInfo = {
     gu8UsbHidReport,
     gu32UsbHidReportLen,
 };
-
+#endif
 

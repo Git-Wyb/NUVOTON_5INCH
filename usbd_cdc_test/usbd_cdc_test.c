@@ -4,6 +4,7 @@
 #include "usbd.h"
 #include "vcom_serial.h"
 #include "usbd_cdc_test.h"
+#if 1
 /***********************函数声明**************************/
 extern void USBD_IRQHandler(void);
 /***********************全局变量定义**************************/
@@ -98,6 +99,7 @@ uint16_t MaNum = 0;
 uint8_t flag_check = 0;
 
 uint8_t R_CheckSum[5] = {0};
+uint8_t Write_CheckSum[6] = {0};
 uint8_t rstep = 0;
 void SpiFlash_Write_CheckSum(uint8_t *dbuff, uint8_t len);
 void SpiFlash_Read_CheckSum(uint8_t *rbuff, uint8_t len);
@@ -106,13 +108,14 @@ uint8_t UIDBUF[10] = {0};
 void delay_ms(uint32_t i);
 void lcd_printf_new(const char *fmt,...);
 void SetZuobiao(uint16_t x_x,uint16_t x_y);
+void Backlinght_Control_Init_HARDV4(uint8_t x_level);
+void check_sw5(void);
 void usbd_cdc_test(void)
 {
     uint8_t calCheckSum[4] = {0};
     uint8_t ReadUidCheckSum[6] = {0};
     uint8_t i = 0, flag_check_err = 0;
     uint32_t calsum = 0;
-    
     SpiFlash_Read_UID(UIDBUF);
     delay_ms(10);
     SpiFlash_Read_CheckSum(ReadUidCheckSum, 6);
@@ -134,38 +137,33 @@ void usbd_cdc_test(void)
     }
     if(flag_check_err == 1)
     {
+        check_sw5();
+        Backlinght_Control_Init_HARDV4(127);
         SetZuobiao(10, 400 + 40);
-        lcd_printf_new("Please check the checksum.");
-        if(MODE_WORKTEST == 1) //work mode
-        {
-            while(1);
-        }
-        else //test mode
-        {
-            sysprintf("----开始初始化USBD----\r\n");
-            sysInstallISR(HIGH_LEVEL_SENSITIVE|IRQ_LEVEL_1, USBD_IRQn, (PVOID)USBD_IRQHandler);
-            /* enable CPSR I bit */
-            sysSetLocalInterrupt(ENABLE_IRQ);
-            sysEnableInterrupt(USBD_IRQn);
+        lcd_printf_new("Please check the application permissions?");
+        sysprintf("----开始初始化USBD----\r\n");
+        sysInstallISR(HIGH_LEVEL_SENSITIVE|IRQ_LEVEL_1, USBD_IRQn, (PVOID)USBD_IRQHandler);
+        /* enable CPSR I bit */
+        sysSetLocalInterrupt(ENABLE_IRQ);
+        sysEnableInterrupt(USBD_IRQn);
 
-            USBD_Open(&gsInfo, VCOM_ClassRequest, NULL);
-            
-            /* Endpoint configuration */
-            VCOM_Init();
-            //开始传输
-            sysprintf("----USBD_Start----\r\n");
-            while(1) {
-                if (USBD_IS_ATTACHED()) {
-                    USBD_Start();
-                    sysprintf("----USBD_Start----\r\n");
-                    break;
-                }
+        USBD_Open(&gsInfo, VCOM_ClassRequest, NULL);
+        
+        /* Endpoint configuration */
+        VCOM_Init();
+        //开始传输
+        sysprintf("----USBD_Start----\r\n");
+        while(1) {
+            if (USBD_IS_ATTACHED()) {
+                USBD_Start();
+                sysprintf("----USBD_Start----\r\n");
+                break;
             }
-            sysprintf("----开始传输----\r\n");
-            while(1) {
-                vcom_rx_data();
-            }        
         }
+        sysprintf("----开始传输----\r\n");
+        while(1) {
+            vcom_rx_data();
+        }        
     }
 }
 
@@ -173,9 +171,9 @@ void vcom_tx_NG(void);
 void vcom_rx_data(void)
 {
     uint8_t rlen = 0;
+    uint8_t i = 0;
     uint8_t adr = 0;
     uint32_t keyval = 0;
-    uint8_t Write_CheckSum[6] = {0};
     uint8_t Read_CheckSum[6] = {0};
     if(gi8BulkOutReady)
     {
@@ -190,6 +188,16 @@ void vcom_rx_data(void)
             case 0:
                 if(gUsbRxBuf[0] == '(' && gUsbRxBuf[1] == 'T')
                 {
+                    if(flag_check)
+                    {
+                        tx_buff[0] = '(';
+                        tx_buff[1] = 'A';
+                        tx_buff[2] = 'R';
+                        tx_buff[3] = 'L';
+                        tx_buff[4] = ')';
+                        vcom_tx_data(tx_buff, 5);
+                        break;
+                    }
                     rlen = DecAscii_To_Decimal(&gUsbRxBuf[2], 1);
                     if(gUsbRxBuf[2+rlen+1] == ')')
                     {
@@ -235,7 +243,7 @@ void vcom_rx_data(void)
                 break;
                 
             case 1:
-                if(gUsbRxBuf[0] == '(' && gUsbRxBuf[1] == 'C')
+                if(gUsbRxBuf[0] == '(' && gUsbRxBuf[1] == 'C' && gUsbRxBuf[7] == ')')
                 {
                     rlen = gUsbRxBuf[2];
                     R_CheckSum[0] = gUsbRxBuf[3];
@@ -247,34 +255,17 @@ void vcom_rx_data(void)
                     Write_CheckSum[3] = (uint8_t)((keyval >> 16) & 0xFF);
                     Write_CheckSum[4] = (uint8_t)((keyval >> 8) & 0xFF);
                     Write_CheckSum[5] = (uint8_t)(keyval & 0xFF);
-                    for(rlen = 0; rlen < 24; rlen++) gUsbRxBuf[rlen] = 0;
+                    for(i = 0; i < 24; i++) gUsbRxBuf[i] = 0;
                     if(rlen == 4)
                     {
-                        for(rlen = 0; rlen < 4; rlen++)
+                        for(i = 0; i < 4; i++)
                         {
-                            if(R_CheckSum[rlen] != Write_CheckSum[2 + rlen])
+                            if(R_CheckSum[i] != Write_CheckSum[2 + i])
                             {
                                 rstep = 0xFF;
                             }
                         }
-                    } 
-                    if(rstep == 0xFF)
-                    {
-                        rstep = 0;
-                        vcom_tx_NG();
-                    }
-                    else
-                    {
-                        SpiFlash_Write_CheckSum(Write_CheckSum, 6);
-                        delay_ms(10);
-                        SpiFlash_Read_CheckSum(Read_CheckSum, 6);
-                        for(rlen = 0; rlen < 6; rlen++)
-                        {
-                            if(Read_CheckSum[rlen] != Read_CheckSum[rlen])
-                            {
-                                rstep = 0xFF;
-                            }
-                        }
+
                         if(rstep == 0xFF)
                         {
                             rstep = 0;
@@ -282,13 +273,39 @@ void vcom_rx_data(void)
                         }
                         else
                         {
-                            rstep = 0xFF;
-                            tx_buff[0] = '(';
-                            tx_buff[1] = 'O';
-                            tx_buff[2] = 'K';
-                            tx_buff[3] = ')';
-                            vcom_tx_data(tx_buff, 4);
+                            SpiFlash_Write_CheckSum(Write_CheckSum, 6);
+                            delay_ms(10);
+                            SpiFlash_Read_CheckSum(Read_CheckSum, 6);
+                            for(i = 0; i < 6; i++)
+                            {
+                                if(Read_CheckSum[i] != Write_CheckSum[i])
+                                {
+                                    rstep = 0xFF;
+                                }
+                            }
+                            if(rstep == 0xFF)
+                            {
+                                rstep = 0;
+                                vcom_tx_NG();
+                            }
+                            else
+                            {
+                                rstep = 0;
+                                flag_check = 1;
+                                tx_buff[0] = '(';
+                                tx_buff[1] = 'O';
+                                tx_buff[2] = 'K';
+                                tx_buff[3] = ')';
+                                vcom_tx_data(tx_buff, 4);
+                                SetZuobiao(10, 400 + 40);
+                                lcd_printf_new("Application permissions validation successful,Please power on again.");
+                            }
                         }
+                    }
+                    else
+                    {
+                        rstep = 0;
+                        vcom_tx_NG();
                     }
                 }
                 else 
@@ -443,3 +460,4 @@ uint32_t hash_10to4_standard(const uint8_t in[10])
 
     return h;
 }
+#endif
